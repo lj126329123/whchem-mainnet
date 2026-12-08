@@ -44,13 +44,22 @@ form button:hover { background: #155e75; }
 footer { text-align: center; color: #64748b; font-size: 14px; padding: 28px 20px 36px; }
 footer a { color: #0e7490; text-decoration: none; margin: 0 8px; }
 footer a:hover { text-decoration: underline; }
+#piLoginBtn { background: #7c3aed; color: #fff; border: none; border-radius: 999px; padding: 8px 18px; font-size: 15px; font-weight: 700; cursor: pointer; margin-left: 18px; }
+#piLoginBtn:hover { background: #6d28d9; }
+#piLoginBtn:disabled { opacity: .65; cursor: default; }
+.pi-note { text-align: center; color: #64748b; font-size: 14px; padding: 16px 20px 0; }
+#pi-welcome { display: none; text-align: center; color: #0e7490; font-weight: 700; padding: 16px 20px 0; }
 </style>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 </head>
 <body>
 <header>
   <div class="brand">WH Chem · 化工产品</div>
-  <nav><a href="#products">产品精选</a><a href="#about">关于我们</a><a href="#contact">预约咨询</a></nav>
+  <nav><a href="#products">产品精选</a><a href="#about">关于我们</a><a href="#contact">预约咨询</a><button id="piLoginBtn" type="button">π Pi 登录</button></nav>
 </header>
+
+<p class="pi-note">在 Pi Browser 里打开本页，可用 Pi 账号一键登录。</p>
+<p id="pi-welcome"></p>
 
 <div class="hero">
   <h1>把可靠的化工产品，送到每一个需要的现场</h1>
@@ -150,6 +159,34 @@ document.getElementById('demo-form').addEventListener('submit', function (e) {
   document.getElementById('form-msg').style.display = 'block';
   this.reset();
 });
+</script>
+<script>
+(function () {
+  var btn = document.getElementById('piLoginBtn');
+  var welcome = document.getElementById('pi-welcome');
+  function onIncompletePaymentFound(payment) { /* username-only login: no payment to handle */ }
+  if (typeof Pi === 'undefined') {
+    btn.addEventListener('click', function () {
+      alert('请用 Pi Browser 打开本页，再点“π Pi 登录”。');
+    });
+    return;
+  }
+  Pi.init({ version: '2.0', sandbox: false });
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    Pi.authenticate(['username'], onIncompletePaymentFound).then(function (auth) {
+      var name = auth && auth.user ? auth.user.username : '';
+      welcome.textContent = '欢迎，' + name + '！你已用 Pi 账号登录。';
+      welcome.style.display = 'block';
+      btn.textContent = '已登录 · ' + name;
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = 'π Pi 登录';
+      alert('登录未完成，请重试或确认在 Pi Browser 内打开本页。');
+    });
+  });
+})();
 </script>
 </body>
 </html>
